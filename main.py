@@ -40,6 +40,9 @@ def build_parser():
     parser_add_project.add_argument("--description", default="", help="Short description")
     parser_add_project.add_argument("--due-date", default="", help="Due date as YYYY-MM-DD")
     parser_add_project.set_defaults(handler=add_project)
+    parser_list_projects = subparsers.add_parser("list-projects", help="Show projects")
+    parser_list_projects.add_argument("--user", default="", help="Only show this user's projects")
+    parser_list_projects.set_defaults(handler=list_projects)
     return parser
 
 
@@ -66,6 +69,19 @@ def add_project(args, users):
     user.add_project(project)
     save_users(users)
     print(f"Added project {project} to {user.name}")
+
+def list_projects(args, users):
+    """Print projects, optionally only those owned by one user"""
+    if args.user:
+        owner = find_user(users, args.user)
+        if owner is None:
+            raise ValueError(f"User '{args.user}' not found.")
+        users = [owner]
+    rows = [(user, project) for user in users for project in user.projects]
+    if not rows:
+        print("No projects found.")
+    for user, project in rows:
+        print(f"{user.name}: {project}")
 
 
 if __name__ == "__main__":
