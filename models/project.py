@@ -1,3 +1,5 @@
+from datetime import datetime
+
 class Project:
     """A project that belongs to a user and holds many tasks"""
 
@@ -12,6 +14,32 @@ class Project:
         self.description = description
         self.due_date = due_date
         self.tasks = []
+
+    @property
+    def title(self):
+        """The project title (never empty)."""
+        return self._title
+
+    @title.setter
+    def title(self, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Project title cannot be empty.")
+        self._title = value
+
+    @property
+    def due_date(self):
+        """The due date as YYYY-MM-DD text, or blank."""
+        return self._due_date
+
+    @due_date.setter
+    def due_date(self, value):
+        if value:
+            try:
+                datetime.strptime(value, "%Y-%m-%d")
+            except ValueError:
+                raise ValueError("Due date must look like YYYY-MM-DD.")
+        self._due_date = value
 
     def add_task(self, task):
         """Attach a task to this project (one to many)"""

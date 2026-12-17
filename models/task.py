@@ -3,6 +3,8 @@ class Task:
 
     _next_id = 1
 
+    VALID_STATUSES = ("pending", "done")
+
     def __init__(self, title, status="pending", assigned_to="", task_id=None):
         if task_id is None:
             task_id = Task._next_id
@@ -11,6 +13,17 @@ class Task:
         self.title = title
         self.status = status
         self.assigned_to = assigned_to
+
+    @property
+    def status(self):
+        """The task status: 'pending' or 'done'"""
+        return self._status
+
+    @status.setter
+    def status(self, value):
+        if value not in Task.VALID_STATUSES:
+            raise ValueError(f"Status must be one of {Task.VALID_STATUSES}.")
+        self._status = value
 
     def complete(self):
         """Mark this task as finished."""
