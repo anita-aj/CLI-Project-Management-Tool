@@ -13,8 +13,19 @@ def save_users(users, path=None):
         json.dump([user.to_dict() for user in users], file, indent=2)
 
 def load_users(path=None):
-    """Read users from the JSON file and rebuild the objects."""
+    """Read users from the JSON file, coping with missing or bad data"""
     path = path or DATA_FILE
-    with open(path) as file:
-        data = json.load(file)
-    return [User.from_dict(item) for item in data]
+    try:
+        with open(path) as file:
+            data = json.load(file)
+    except FileNotFoundError:
+        return []
+    except json.JSONDecodeError:
+        print("Warning: the data file is not valid JSON. Starting with no data.")
+        return []
+
+    try:
+        return [User.from_dict(item) for item in data]
+    except (KeyError, TypeError, ValueError):
+        print("Warning: the data file has the wrong structure. Starting with no data.")
+        return []
