@@ -1,13 +1,28 @@
+
 import argparse
 import sys
 
-from utils.storage import load_users
+from models.user import User
+from utils.helpers import find_user
+from utils.storage import load_users, save_users
 
+def add_user(args, users):
+    """Create a new user and save it."""
+    if find_user(users, args.name):
+        raise ValueError(f"User '{args.name}' already exists.")
+    user = User(args.name, args.email)
+    users.append(user)
+    save_users(users)
+    print(f"Created user {user}")
 
 def build_parser():
     """Create the argparse parser that defines every command."""
     parser = argparse.ArgumentParser(description="Project Management CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
+    parser_add_user = subparsers.add_parser("add-user", help="Create a new user")
+    parser_add_user.add_argument("--name", required=True, help="Full name of the user")
+    parser_add_user.add_argument("--email", default="", help="Email address of the user")
+    parser_add_user.set_defaults(handler=add_user)
     return parser
 
 
