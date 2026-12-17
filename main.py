@@ -51,6 +51,9 @@ def build_parser():
     parser_list_tasks = subparsers.add_parser("list-tasks", help="Show a project's tasks")
     parser_list_tasks.add_argument("--project", required=True, help="Title of the project")
     parser_list_tasks.set_defaults(handler=list_tasks)
+    parser_complete_task = subparsers.add_parser("complete-task", help="Mark a task as done")
+    parser_complete_task.add_argument("--task-id", type=int, required=True, help="ID of the task")
+    parser_complete_task.set_defaults(handler=complete_task)
     return parser
 
 
@@ -119,6 +122,16 @@ def list_tasks(args, users):
     for task in project.tasks:
         suffix = f" (assigned to {task.assigned_to})" if task.assigned_to else ""
         print(f"{task}{suffix}")
+
+
+def complete_task(args, users):
+    """Mark a task as done."""
+    task = find_task(users, args.task_id)
+    if task is None:
+        raise ValueError(f"Task #{args.task_id} not found.")
+    task.complete()
+    save_users(users)
+    print(f"Completed {task}")
 
 
 if __name__ == "__main__":
