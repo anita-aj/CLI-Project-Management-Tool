@@ -28,3 +28,10 @@ class Task:
     def complete(self):
         """Mark this task as finished."""
         self.status = "done"
+
+    def __str__(self):
+        mark = "x" if self.status == "done" else " "
+        return f"[{mark}] #{self.id} {self.title}"
+
+    def __repr__(self):
+        return f"Task(id={self.id}, title={self.title!r}, status={self.status!r})"

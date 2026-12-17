@@ -44,3 +44,11 @@ class Project:
     def add_task(self, task):
         """Attach a task to this project (one to many)"""
         self.tasks.append(task)
+
+    def __str__(self):
+        done = sum(1 for task in self.tasks if task.status == "done")
+        due = self.due_date or "no due date"
+        return f"#{self.id} {self.title} (due: {due}) - {done}/{len(self.tasks)} tasks done"
+
+    def __repr__(self):
+        return f"Project(id={self.id}, title={self.title!r})"
