@@ -54,6 +54,12 @@ def build_parser():
     parser_complete_task = subparsers.add_parser("complete-task", help="Mark a task as done")
     parser_complete_task.add_argument("--task-id", type=int, required=True, help="ID of the task")
     parser_complete_task.set_defaults(handler=complete_task)
+    parser_update_project = subparsers.add_parser("update-project", help="Edit a project")
+    parser_update_project.add_argument("--title", required=True, help="Current project title")
+    parser_update_project.add_argument("--new-title", help="New title")
+    parser_update_project.add_argument("--description", help="New description")
+    parser_update_project.add_argument("--due-date", help="New due date (YYYY-MM-DD)")
+    parser_update_project.set_defaults(handler=update_project)
     return parser
 
 
@@ -132,6 +138,23 @@ def complete_task(args, users):
     task.complete()
     save_users(users)
     print(f"Completed {task}")
+
+
+def update_project(args, users):
+    """Change the title, description or due date of a project."""
+    project = find_project(users, args.title)
+    if project is None:
+        raise ValueError(f"Project '{args.title}' not found.")
+    if args.new_title:
+        if find_project(users, args.new_title):
+            raise ValueError(f"A project called '{args.new_title}' already exists.")
+        project.title = args.new_title
+    if args.description is not None:
+        project.description = args.description
+    if args.due_date is not None:
+        project.due_date = args.due_date
+    save_users(users)
+    print(f"Updated project {project}")
 
 
 if __name__ == "__main__":
