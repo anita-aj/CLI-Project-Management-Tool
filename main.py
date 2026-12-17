@@ -48,6 +48,9 @@ def build_parser():
     parser_add_task.add_argument("--title", required=True, help="Task title")
     parser_add_task.add_argument("--assigned-to", default="", help="Name of the user responsible")
     parser_add_task.set_defaults(handler=add_task)
+    parser_list_tasks = subparsers.add_parser("list-tasks", help="Show a project's tasks")
+    parser_list_tasks.add_argument("--project", required=True, help="Title of the project")
+    parser_list_tasks.set_defaults(handler=list_tasks)
     return parser
 
 
@@ -104,6 +107,18 @@ def add_task(args, users):
     project.add_task(task)
     save_users(users)
     print(f"Added task {task}")
+
+
+def list_tasks(args, users):
+    """Print the tasks of one project."""
+    project = find_project(users, args.project)
+    if project is None:
+        raise ValueError(f"Project '{args.project}' not found.")
+    if not project.tasks:
+        print("No tasks yet.")
+    for task in project.tasks:
+        suffix = f" (assigned to {task.assigned_to})" if task.assigned_to else ""
+        print(f"{task}{suffix}")
 
 
 if __name__ == "__main__":
