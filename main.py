@@ -60,6 +60,9 @@ def build_parser():
     parser_update_project.add_argument("--description", help="New description")
     parser_update_project.add_argument("--due-date", help="New due date (YYYY-MM-DD)")
     parser_update_project.set_defaults(handler=update_project)
+    parser_search = subparsers.add_parser("search-projects", help="Search projects by keyword")
+    parser_search.add_argument("--keyword", required=True, help="Text to look for")
+    parser_search.set_defaults(handler=search_projects)
     return parser
 
 
@@ -155,6 +158,21 @@ def update_project(args, users):
         project.due_date = args.due_date
     save_users(users)
     print(f"Updated project {project}")
+
+
+def search_projects(args, users):
+    """Print projects whose title or description contains a keyword"""
+    keyword = args.keyword.lower()
+    rows = [
+        (user, project)
+        for user in users
+        for project in user.projects
+        if keyword in project.title.lower() or keyword in project.description.lower()
+    ]
+    if not rows:
+        print(f"No projects match '{args.keyword}'.")
+    for user, project in rows:
+        print(f"{user.name}: {project}")
 
 
 if __name__ == "__main__":
