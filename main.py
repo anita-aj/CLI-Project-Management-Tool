@@ -2,8 +2,10 @@
 import argparse
 import sys
 
+from models.project import Project
+from models.task import Task
 from models.user import User
-from utils.helpers import find_user
+from utils.helpers import find_project, find_task, find_user
 from utils.storage import load_users, save_users
 
 def add_user(args, users):
@@ -32,11 +34,17 @@ def build_parser():
     parser_add_user.set_defaults(handler=add_user)
     parser_list_users = subparsers.add_parser("list-users", help="Show all users")
     parser_list_users.set_defaults(handler=list_users)
+    parser_add_project = subparsers.add_parser("add-project", help="Add a project to a user")
+    parser_add_project.add_argument("--user", required=True, help="Name of the project owner")
+    parser_add_project.add_argument("--title", required=True, help="Project title")
+    parser_add_project.add_argument("--description", default="", help="Short description")
+    parser_add_project.add_argument("--due-date", default="", help="Due date as YYYY-MM-DD")
+    parser_add_project.set_defaults(handler=add_project)
     return parser
 
 
 def main(argv=None):
-    """Parse the command line, run the chosen command, return an exit code."""
+    """Parse the command line, run the chosen command, return an exit code"""
     parser = build_parser()
     args = parser.parse_args(argv)
     users = load_users()
@@ -46,6 +54,18 @@ def main(argv=None):
         print(f"Error: {error}")
         return 1
     return 0
+
+def add_project(args, users):
+    """Create a project and attach it to a user"""
+    user = find_user(users, args.user)
+    if user is None:
+        raise ValueError(f"User '{args.user}' not found")
+    if find_project(users, args.title):
+        raise ValueError(f"A project called '{args.title}' already exists")
+    project = Project(args.title, args.description, args.due_date)
+    user.add_project(project)
+    save_users(users)
+    print(f"Added project {project} to {user.name}")
 
 
 if __name__ == "__main__":
