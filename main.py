@@ -43,6 +43,11 @@ def build_parser():
     parser_list_projects = subparsers.add_parser("list-projects", help="Show projects")
     parser_list_projects.add_argument("--user", default="", help="Only show this user's projects")
     parser_list_projects.set_defaults(handler=list_projects)
+    parser_add_task = subparsers.add_parser("add-task", help="Add a task to a project")
+    parser_add_task.add_argument("--project", required=True, help="Title of the project")
+    parser_add_task.add_argument("--title", required=True, help="Task title")
+    parser_add_task.add_argument("--assigned-to", default="", help="Name of the user responsible")
+    parser_add_task.set_defaults(handler=add_task)
     return parser
 
 
@@ -82,6 +87,23 @@ def list_projects(args, users):
         print("No projects found.")
     for user, project in rows:
         print(f"{user.name}: {project}")
+
+
+def add_task(args, users):
+    """Add a task to a project, optionally assigned to a user."""
+    project = find_project(users, args.project)
+    if project is None:
+        raise ValueError(f"Project '{args.project}' not found.")
+    assignee = ""
+    if args.assigned_to:
+        user = find_user(users, args.assigned_to)
+        if user is None:
+            raise ValueError(f"User '{args.assigned_to}' not found.")
+        assignee = user.name
+    task = Task(args.title, assigned_to=assignee)
+    project.add_task(task)
+    save_users(users)
+    print(f"Added task {task}")
 
 
 if __name__ == "__main__":
