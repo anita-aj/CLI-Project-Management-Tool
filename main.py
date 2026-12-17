@@ -15,6 +15,13 @@ def add_user(args, users):
     save_users(users)
     print(f"Created user {user}")
 
+def list_users(args, users):
+    """Print every user"""
+    if not users:
+        print("No users yet")
+    for user in users:
+        print(user)
+
 def build_parser():
     """Create the argparse parser that defines every command."""
     parser = argparse.ArgumentParser(description="Project Management CLI")
@@ -23,6 +30,8 @@ def build_parser():
     parser_add_user.add_argument("--name", required=True, help="Full name of the user")
     parser_add_user.add_argument("--email", default="", help="Email address of the user")
     parser_add_user.set_defaults(handler=add_user)
+    parser_list_users = subparsers.add_parser("list-users", help="Show all users")
+    parser_list_users.set_defaults(handler=list_users)
     return parser
 
 
