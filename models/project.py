@@ -1,4 +1,5 @@
 from datetime import datetime
+from models.task import Task
 
 class Project:
     """A project that belongs to a user and holds many tasks"""
@@ -44,6 +45,28 @@ class Project:
     def add_task(self, task):
         """Attach a task to this project (one to many)"""
         self.tasks.append(task)
+
+    def to_dict(self):
+        """Convert this project, with its tasks, to a plain dictionary."""
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "due_date": self.due_date,
+            "tasks": [task.to_dict() for task in self.tasks],
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        """Build a Project (and its tasks) from a loaded dictionary."""
+        project = cls(
+            data["title"],
+            data.get("description", ""),
+            data.get("due_date", ""),
+            data["id"],
+        )
+        project.tasks = [Task.from_dict(item) for item in data.get("tasks", [])]
+        return project
 
     def __str__(self):
         done = sum(1 for task in self.tasks if task.status == "done")
