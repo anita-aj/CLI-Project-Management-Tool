@@ -1,0 +1,21 @@
+2026-12-18 08:05:41,784 INFO __main__: Command 'list-users' finished
+2026-12-18 08:06:03,501 WARNING __main__: Command 'add-user' failed: Name cannot be empty.
+2026-12-18 08:21:16,363 WARNING utils.storage: Data file is not valid JSON: /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:21:16,363 INFO utils.storage: Saved 1 users to /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:21:16,364 INFO __main__: Command 'add-user' finished
+2026-12-18 08:21:53,067 INFO utils.storage: Saved 2 users to /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:21:53,067 INFO __main__: Command 'add-user' finished
+2026-12-18 08:22:16,088 INFO utils.storage: Saved 2 users to /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:22:16,088 INFO __main__: Command 'add-project' finished
+2026-12-18 08:22:33,002 INFO utils.storage: Saved 2 users to /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:22:33,002 INFO __main__: Command 'add-project' finished
+2026-12-18 08:23:30,833 INFO utils.storage: Saved 2 users to /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:23:30,833 INFO __main__: Command 'add-task' finished
+2026-12-18 08:23:51,817 INFO utils.storage: Saved 2 users to /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:23:51,817 INFO __main__: Command 'add-task' finished
+2026-12-18 08:24:10,867 INFO utils.storage: Saved 2 users to /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:24:10,867 INFO __main__: Command 'add-task' finished
+2026-12-18 08:24:26,823 INFO utils.storage: Saved 2 users to /home/anita/Documents/Module4/Python_CLI/data/data.json
+2026-12-18 08:24:26,824 INFO __main__: Command 'complete-task' finished
+2026-12-18 08:24:41,292 INFO __main__: Command 'list-projects' finished
+2026-12-18 08:26:03,870 INFO __main__: Command 'list-projects' finished

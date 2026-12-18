@@ -138,20 +138,6 @@ def add_project(args, users):
     save_users(users)
     print(f"Added project {project} to {user.name}")
 
-def list_projects(args, users):
-    """Print projects, optionally only those owned by one user"""
-    if args.user:
-        owner = find_user(users, args.user)
-        if owner is None:
-            raise ValueError(f"User '{args.user}' not found.")
-        users = [owner]
-    rows = [(user, project) for user in users for project in user.projects]
-    if not rows:
-        print("No projects found.")
-    for user, project in rows:
-        print(f"{user.name}: {project}")
-
-
 def add_task(args, users):
     """Add a task to a project, optionally assigned to a user."""
     project = find_project(users, args.project)

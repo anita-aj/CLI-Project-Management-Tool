@@ -30,6 +30,18 @@ def test_list_users_prints_names(capsys):
     assert "Anita" in capsys.readouterr().out
 
 
+def test_list_projects_prints_rich_table(capsys):
+    main(["add-user", "--name", "Anita"])
+    main(["add-project", "--user", "Anita", "--title", "CLI Tool"])
+    capsys.readouterr()
+
+    assert main(["list-projects"]) == 0
+
+    output = capsys.readouterr().out
+    assert "Title" in output
+    assert "CLI Tool" in output
+
+
 def test_full_flow_completes_a_task():
     main(["add-user", "--name", "Anita"])
     main(["add-project", "--user", "Anita ", "--title", "CLI Tool"])
