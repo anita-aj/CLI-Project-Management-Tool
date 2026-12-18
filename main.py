@@ -5,6 +5,7 @@ import sys
 from models.project import Project
 from models.task import Task
 from models.user import User
+from utils.display import show_error, show_projects, show_tasks, show_users
 from utils.helpers import find_project, find_task, find_user
 from utils.storage import load_users, save_users
 
@@ -17,12 +18,111 @@ def add_user(args, users):
     save_users(users)
     print(f"Created user {user}")
 
+
 def list_users(args, users):
-    """Print every user"""
+    """Show every user in a table."""
     if not users:
-        print("No users yet")
-    for user in users:
-        print(user)
+        print("No users yet.")
+        return
+    show_users(users)
+
+
+
+def add_project(args, users):
+    """Create a project and attach it to a user"""
+    user = find_user(users, args.user)
+    if user is None:
+        raise ValueError(f"User '{args.user}' not found")
+    if find_project(users, args.title):
+        raise ValueError(f"A project called '{args.title}' already exists")
+    project = Project(args.title, args.description, args.due_date)
+    user.add_project(project)
+    save_users(users)
+    print(f"Added project {project} to {user.name}")
+
+def list_projects(args, users):
+    """Print projects, optionally only those owned by one user"""
+    if args.user:
+        owner = find_user(users, args.user)
+        if owner is None:
+            raise ValueError(f"User '{args.user}' not found.")
+        users = [owner]
+    rows = [(user, project) for user in users for project in user.projects]
+    if not rows:
+        print("No projects found.")
+        return
+    show_projects(rows)
+
+
+def add_task(args, users):
+    """Add a task to a project, optionally assigned to a user."""
+    project = find_project(users, args.project)
+    if project is None:
+        raise ValueError(f"Project '{args.project}' not found.")
+    assignee = ""
+    if args.assigned_to:
+        user = find_user(users, args.assigned_to)
+        if user is None:
+            raise ValueError(f"User '{args.assigned_to}' not found.")
+        assignee = user.name
+    task = Task(args.title, assigned_to=assignee)
+    project.add_task(task)
+    save_users(users)
+    print(f"Added task {task}")
+
+
+def list_tasks(args, users):
+    """Show the tasks of one project in a table."""
+    project = find_project(users, args.project)
+    if project is None:
+        raise ValueError(f"Project '{args.project}' not found.")
+    if not project.tasks:
+        print("No tasks yet.")
+        return
+    show_tasks(project)
+    
+
+def complete_task(args, users):
+    """Mark a task as done."""
+    task = find_task(users, args.task_id)
+    if task is None:
+        raise ValueError(f"Task #{args.task_id} not found.")
+    task.complete()
+    save_users(users)
+    print(f"Completed {task}")
+
+
+def update_project(args, users):
+    """Change the title, description or due date of a project."""
+    project = find_project(users, args.title)
+    if project is None:
+        raise ValueError(f"Project '{args.title}' not found.")
+    if args.new_title:
+        if find_project(users, args.new_title):
+            raise ValueError(f"A project called '{args.new_title}' already exists.")
+        project.title = args.new_title
+    if args.description is not None:
+        project.description = args.description
+    if args.due_date is not None:
+        project.due_date = args.due_date
+    save_users(users)
+    print(f"Updated project {project}")
+
+
+def search_projects(args, users):
+    """Print projects whose title or description contains a keyword"""
+    keyword = args.keyword.lower()
+    rows = [
+        (user, project)
+        for user in users
+        for project in user.projects
+        if keyword in project.title.lower() or keyword in project.description.lower()
+    ]
+    if not rows:
+        print(f"No projects match '{args.keyword}'.")
+        return
+    show_projects(rows)
+
 
 
 
@@ -173,7 +273,7 @@ def main(argv=None):
     try:
         args.handler(args, users)
     except ValueError as error:
-        print(f"Error: {error}")
+        show_error(error)
         return 1
     return 0
 
